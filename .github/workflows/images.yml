@@ -29,6 +29,7 @@ jobs:
           versions=(1.0)
           [[ "$SERVICE" == user-service ]] && versions+=(1.1 1.1-broken)
           for version in "${versions[@]}"; do
-            podman build --build-arg RELEASE="$version" -t "$image:$version" "$SERVICE"
+            podman build --no-cache --build-arg RELEASE="$version" -t "$image:$version" "$SERVICE"
+            podman image inspect "$image:$version" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -Fx "LAB_RELEASE=$version"
             podman push "$image:$version"
           done

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: microservices-lab
+  labels:
+    app: user-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: ghcr.io/kosysh/microservices-kubernetes-user-service:1.0
+          ports:
+            - containerPort: 8081
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms32m -Xmx144m"
+            - name: PRODUCT_SERVICE_URL
+              value: "http://product-service:8082"
+            - name: ORDER_SERVICE_URL
+              value: "http://order-service:8083"
